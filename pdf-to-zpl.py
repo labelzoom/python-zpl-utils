@@ -13,10 +13,11 @@ with open(document_path, 'rb') as f:
 token = '00000000-0000-0000-0000-000000000000' # TODO: Replace with your API key
 url = 'https://api.labelzoom.com/api/v2/convert/pdf/to/zpl'
 headers = { 'Content-Type': 'application/pdf', 'Accept': 'text/plain', 'Authorization': f'Bearer {token}' }
-response = requests.post(url, data=pdf_bytes, headers=headers)
 
 try:
-    zpl = response.text
-    print(zpl)
-except requests.exceptions.RequestException:
-    print(response.text)
+    response = requests.post(url, data=pdf_bytes, headers=headers)
+    response.raise_for_status()
+except requests.exceptions.RequestException as exc:
+    raise SystemExit(f'Conversion failed: {exc}') from None
+
+print(response.text)
